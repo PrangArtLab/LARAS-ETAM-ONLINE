@@ -131,6 +131,16 @@ export const TUMBUK_NEM_PELOG: LarasPitchSpec[] = [
   { notasi: "1'", namaNada: 'Bem Tinggi', frekuensiHz: 564, pendekatanBarat: 'Db5', deviasiCents: 30 },
 ];
 
+export const PELOG_262_HZ: LarasPitchSpec[] = [
+  { notasi: '1', namaNada: 'Penunggul / Bem', frekuensiHz: 262, pendekatanBarat: 'C4', deviasiCents: 0 },
+  { notasi: '2', namaNada: 'Gulu', frekuensiHz: 282, pendekatanBarat: 'C#4', deviasiCents: 128 },
+  { notasi: '3', namaNada: 'Dhadha', frekuensiHz: 303, pendekatanBarat: 'D#4', deviasiCents: 252 },
+  { notasi: '4', namaNada: 'Pelog', frekuensiHz: 362, pendekatanBarat: 'F#4', deviasiCents: 561 },
+  { notasi: '5', namaNada: 'Lima', frekuensiHz: 384, pendekatanBarat: 'G4', deviasiCents: 662 },
+  { notasi: '6', namaNada: 'Nem', frekuensiHz: 409, pendekatanBarat: 'G#4', deviasiCents: 768 },
+  { notasi: '7', namaNada: 'Barang', frekuensiHz: 451, pendekatanBarat: 'A#4', deviasiCents: 938 },
+];
+
 export function terapkanOktafGamelan(frekuensiDasarHz: number, selisihOktaf: number): number {
   if (selisihOktaf === 0) return frekuensiDasarHz;
   // Turun 1 oktaf (Demung/Slenthem): dibagi 2; Naik 1 oktaf (Peking): dikali 2
