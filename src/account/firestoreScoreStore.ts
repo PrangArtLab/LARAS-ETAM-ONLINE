@@ -18,6 +18,22 @@ const MAX_DOCUMENT_BYTES = 700 * 1024;
 let cachedFirestore: Firestore | null = null;
 const pendingScoreWrites = new Map<string, Promise<void>>();
 
+// Cache daftar partitur Firestore untuk menghemat kuota pembacaan saat refresh
+interface FirestoreListCache {
+  uid: string;
+  timestamp: number;
+  scores: Score[];
+}
+let memoryListCache: FirestoreListCache | null = null;
+const CACHE_TTL_MS = 90_000; // 90 detik
+
+// Catatan partitur yang disimpan inline tanpa subkoleksi (menghemat 2 read tiap simpan)
+const knownInlineProjectIds = new Set<string>();
+
+export function invalidateFirestoreScoresCache(): void {
+  memoryListCache = null;
+}
+
 function getFirestoreDb(): Firestore {
   if (!cachedFirestore) {
     cachedFirestore = getFirestore(getFirebaseApp());
@@ -43,8 +59,6 @@ function getProjectRef(uid: string, scoreId: string) {
 
 async function persistScore(uid: string, score: Score): Promise<void> {
   const projectRef = getProjectRef(uid, score.id);
-  const existingProject = await getDoc(projectRef);
-  const existingData = existingProject.data();
   const serializedScore = JSON.parse(JSON.stringify(score)) as Score;
   const inline = byteLength(serializedScore) <= MAX_DOCUMENT_BYTES;
   const { bagian: scoreSections, ...scoreWithoutSections } = serializedScore;
@@ -63,6 +77,39 @@ async function persistScore(uid: string, score: Score): Promise<void> {
 
   const bagianIds = bagian.map((section) => section.id);
   bagianIds.forEach(assertValidDocumentId);
+
+  // Jalur cepat hemat kuota: Jika partitur inline dan sudah diketahui inline,
+  // lakukan setDoc dengan merge tanpa perlu getDoc awal dan tanpa getDocs subkoleksi.
+  // Ini memangkas 2 operasi baca (read) pada setiap auto-save!
+  const wasInline = knownInlineProjectIds.has(score.id);
+
+  if (inline && wasInline) {
+    const projectData = {
+      judul: score.judul,
+      versi: score.versi,
+      notasi: score.notasi,
+      laras: score.laras,
+      pathet: score.pathet,
+      isi,
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(projectRef, projectData, { merge: true });
+
+    if (memoryListCache && memoryListCache.uid === uid) {
+      const existingIdx = memoryListCache.scores.findIndex((s) => s.id === score.id);
+      if (existingIdx >= 0) {
+        memoryListCache.scores[existingIdx] = score;
+      } else {
+        memoryListCache.scores.unshift(score);
+      }
+    }
+    return;
+  }
+
+  // Dokumen baru atau dokumen berukuran besar (>700KB)
+  const existingProject = await getDoc(projectRef);
+  const existingData = existingProject.data();
+
   const projectData = {
     judul: score.judul,
     versi: score.versi,
@@ -76,29 +123,46 @@ async function persistScore(uid: string, score: Score): Promise<void> {
   };
 
   await setDoc(projectRef, projectData);
-
-  const sectionCollection = collection(projectRef, 'bagian');
-  const existingSections = await getDocs(sectionCollection);
-  const currentIds = new Set(bagianIds);
-  const batch = writeBatch(getFirestoreDb());
-
-  for (const sectionDoc of existingSections.docs) {
-    if (!currentIds.has(sectionDoc.id)) batch.delete(sectionDoc.ref);
+  if (inline) {
+    knownInlineProjectIds.add(score.id);
+  } else {
+    knownInlineProjectIds.delete(score.id);
   }
 
-  bagian.forEach((section, index) => {
-    const sectionRef = doc(sectionCollection, section.id);
-    batch.set(sectionRef, {
-      projectId: score.id,
-      bagianId: section.id,
-      urutan: index,
-      data: section,
-      updatedAt: serverTimestamp(),
-    });
-  });
+  // Hanya periksa subkoleksi bagian jika sebelumnya chunked atau sekarang chunked
+  if (existingData?.chunkedBagian === true || !inline) {
+    const sectionCollection = collection(projectRef, 'bagian');
+    const existingSections = await getDocs(sectionCollection);
+    const currentIds = new Set(bagianIds);
+    const batch = writeBatch(getFirestoreDb());
 
-  if (bagian.length > 0 || existingSections.size > 0) {
-    await batch.commit();
+    for (const sectionDoc of existingSections.docs) {
+      if (!currentIds.has(sectionDoc.id)) batch.delete(sectionDoc.ref);
+    }
+
+    bagian.forEach((section, index) => {
+      const sectionRef = doc(sectionCollection, section.id);
+      batch.set(sectionRef, {
+        projectId: score.id,
+        bagianId: section.id,
+        urutan: index,
+        data: section,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    if (bagian.length > 0 || existingSections.size > 0) {
+      await batch.commit();
+    }
+  }
+
+  if (memoryListCache && memoryListCache.uid === uid) {
+    const existingIdx = memoryListCache.scores.findIndex((s) => s.id === score.id);
+    if (existingIdx >= 0) {
+      memoryListCache.scores[existingIdx] = score;
+    } else {
+      memoryListCache.scores.unshift(score);
+    }
   }
 }
 
@@ -119,17 +183,28 @@ export async function saveScoreToFirestore(uid: string, score: Score): Promise<v
   }
 }
 
-export async function listScoresFromFirestore(uid: string): Promise<Score[]> {
+export async function listScoresFromFirestore(uid: string, forceFresh = false): Promise<Score[]> {
   assertValidDocumentId(uid);
+  const now = Date.now();
+  if (
+    !forceFresh &&
+    memoryListCache &&
+    memoryListCache.uid === uid &&
+    now - memoryListCache.timestamp < CACHE_TTL_MS
+  ) {
+    return memoryListCache.scores;
+  }
+
   const projects = await getDocs(collection(getFirestoreDb(), 'users', uid, 'projects'));
 
-  return Promise.all(
+  const scores = await Promise.all(
     projects.docs.map(async (projectDoc) => {
       const data = projectDoc.data();
       const projectData = data.isi as Record<string, unknown>;
       let rawScore: Record<string, unknown>;
 
       if (data.chunkedBagian === true) {
+        knownInlineProjectIds.delete(projectDoc.id);
         const sectionsSnapshot = await getDocs(collection(projectDoc.ref, 'bagian'));
         const sectionById = new Map(
           sectionsSnapshot.docs.map((sectionDoc) => [
@@ -147,6 +222,7 @@ export async function listScoresFromFirestore(uid: string): Promise<Score[]> {
             .filter((section): section is Score['bagian'][number] => Boolean(section)),
         };
       } else {
+        knownInlineProjectIds.add(projectDoc.id);
         rawScore = projectData;
       }
 
@@ -162,20 +238,41 @@ export async function listScoresFromFirestore(uid: string): Promise<Score[]> {
       return score;
     })
   );
+
+  memoryListCache = { uid, timestamp: now, scores };
+  return scores;
 }
 
 export async function deleteScoreFromFirestore(uid: string, scoreId: string): Promise<void> {
   await pendingScoreWrites.get(`${uid}/${scoreId}`)?.catch(() => undefined);
+  const wasInline = knownInlineProjectIds.has(scoreId);
+  knownInlineProjectIds.delete(scoreId);
   const projectRef = getProjectRef(uid, scoreId);
-  const sections = await getDocs(collection(projectRef, 'bagian'));
-  const batch = writeBatch(getFirestoreDb());
-  sections.docs.forEach((sectionDoc) => batch.delete(sectionDoc.ref));
-  batch.delete(projectRef);
-  await batch.commit();
+
+  if (!wasInline) {
+    const sections = await getDocs(collection(projectRef, 'bagian'));
+    if (sections.size > 0) {
+      const batch = writeBatch(getFirestoreDb());
+      sections.docs.forEach((sectionDoc) => batch.delete(sectionDoc.ref));
+      batch.delete(projectRef);
+      await batch.commit();
+      if (memoryListCache && memoryListCache.uid === uid) {
+        memoryListCache.scores = memoryListCache.scores.filter((s) => s.id !== scoreId);
+      }
+      return;
+    }
+  }
+
+  await deleteDoc(projectRef);
+  if (memoryListCache && memoryListCache.uid === uid) {
+    memoryListCache.scores = memoryListCache.scores.filter((s) => s.id !== scoreId);
+  }
 }
 
 export async function deleteUserScoresFromFirestore(uid: string): Promise<void> {
   assertValidDocumentId(uid);
+  invalidateFirestoreScoresCache();
+  knownInlineProjectIds.clear();
   const pendingWrites = [...pendingScoreWrites.entries()]
     .filter(([key]) => key.startsWith(`${uid}/`))
     .map(([, write]) => write.catch(() => undefined));

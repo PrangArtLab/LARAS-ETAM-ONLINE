@@ -1,4 +1,5 @@
 import {
+  AppPage,
   EditorPreferences,
   MotifItem,
   PerangkatProfile,
@@ -21,6 +22,7 @@ import { idbClearProjects, idbDeleteProject, idbGetAllProjects, idbGetKv, idbPut
 const KEYS = {
   projects: 'tamu:laras_etam_projects_v3',
   activeId: 'tamu:laras_etam_active_id_v3',
+  activePage: 'tamu:laras_etam_active_page_v1',
   prefs: 'tamu:laras_etam_prefs_v3',
   tuning: 'tamu:laras_etam_tuning_v3',
   perangkat: 'tamu:laras_etam_perangkat_v3',
@@ -133,6 +135,26 @@ export function getLastActiveProjectId(): string | null {
     return window.localStorage.getItem(KEYS.activeId);
   } catch {
     return null;
+  }
+}
+
+export function getLastActivePage(): AppPage | null {
+  try {
+    const val = window.localStorage.getItem(KEYS.activePage);
+    if (val && ['home', 'editor', 'account', 'settings', 'about', 'fonttest'].includes(val)) {
+      return val as AppPage;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastActivePage(page: AppPage): void {
+  try {
+    window.localStorage.setItem(KEYS.activePage, page);
+  } catch {
+    // Abaikan jika penyimpanan lokal tidak tersedia
   }
 }
 

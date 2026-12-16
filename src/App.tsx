@@ -74,6 +74,7 @@ import {
   deleteSavedProject,
   deleteScoreSnapshot,
   FloatingPadState,
+  getLastActivePage,
   getLastActiveProjectId,
   hasCompletedTour,
   hydrateWorkspaceFromIdb,
@@ -90,6 +91,7 @@ import {
   markTourCompleted,
   clearProjectDirty,
   saveFloatingPadState,
+  saveLastActivePage,
   saveMotifs,
   savePerangkatProfiles,
   savePreferences,
@@ -113,6 +115,7 @@ import {
 import {
   deleteScoreFromFirestore,
   deleteUserScoresFromFirestore,
+  invalidateFirestoreScoresCache,
   listScoresFromFirestore,
   saveScoreToFirestore,
 } from './account/firestoreScoreStore';
@@ -342,8 +345,23 @@ export default function App() {
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  // Navigasi & Preferensi — selalu mulai di Beranda saat masuk
-  const [currentPage, setCurrentPage] = useState<AppPage>('home');
+  // Navigasi & Preferensi — pertahankan halaman aktif saat direfresh agar tidak beralih ke Beranda
+  const [currentPage, setCurrentPage] = useState<AppPage>(() => {
+    if (typeof window === 'undefined') return 'editor';
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('shared')) return 'editor';
+    const hash = window.location.hash.replace('#', '').trim().toLowerCase();
+    if (['editor', 'home', 'account', 'settings', 'about', 'fonttest'].includes(hash)) {
+      return hash as AppPage;
+    }
+    const saved = getLastActivePage();
+    if (saved) return saved;
+    if (initialPrefs.saatMulai === 'beranda') {
+      return 'home';
+    }
+    return 'editor';
+  });
+  const lastUploadedScoreFingerprintRef = useRef<string>('');
   const [prefs, setPrefs] = useState<EditorPreferences>(initialPrefs);
   const [tuning, setTuning] = useState<TuningMap>(() => loadSavedTuning());
   const [perangkatList, setPerangkatList] = useState<PerangkatProfile[]>(() =>
@@ -752,6 +770,10 @@ export default function App() {
     });
   }, [currentPage, score.id, scoreInstrumentSignature]);
 
+  useEffect(() => {
+    saveLastActivePage(currentPage);
+  }, [currentPage]);
+
   // Muat font Kridhamardawa, sesi offline terverifikasi & hidrasi workspace dari IndexedDB saat startup
   useEffect(() => {
     void hydrateVerifiedSessionCache().then((sess) => {
@@ -774,7 +796,7 @@ export default function App() {
         if (
           !params.get('shared') &&
           lastLocalEditMsRef.current === 0 &&
-          initialPrefs.saatMulai === 'partiturTerakhir'
+          (initialPrefs.saatMulai === 'partiturTerakhir' || Boolean(data.activeId))
         ) {
           const target = data.activeId
             ? data.projects.find((p) => p.id === data.activeId) ?? data.projects[0]
@@ -1017,9 +1039,16 @@ export default function App() {
       isOnline &&
       localEditVersionRef.current !== cloudSyncEditBaselineRef.current
         ? window.setTimeout(() => {
+            const fingerprint = `${score.id}:${score.diperbarui}:${score.bagian.length}:${score.judul}`;
+            if (lastUploadedScoreFingerprintRef.current === fingerprint) {
+              clearProjectDirty(score.id, user.uid);
+              setSaveStatusText('Tersimpan di Firebase');
+              return;
+            }
             setSaveStatusText('Menyimpan ke Firebase...');
             void saveScoreToFirestore(user.uid, score)
               .then(() => {
+                lastUploadedScoreFingerprintRef.current = fingerprint;
                 clearProjectDirty(score.id, user.uid);
                 setSaveStatusText('Tersimpan di Firebase');
               })
@@ -1031,7 +1060,7 @@ export default function App() {
                 setSaveStatusText(`Gagal sinkron Firebase: ${message}`);
                 setCloudSyncStatus(`Sinkronisasi gagal: ${message}`);
               });
-          }, 1500)
+          }, 3500)
         : undefined;
 
     return () => {
@@ -3053,6 +3082,7 @@ export default function App() {
               isOnline={isOnline}
               cloudSyncStatus={cloudSyncStatus}
               onRefreshUser={async (refreshed) => {
+                invalidateFirestoreScoresCache();
                 setUser(refreshed);
               }}
               onBeforeAccountDelete={async (uid) => {

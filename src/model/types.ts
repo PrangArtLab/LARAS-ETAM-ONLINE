@@ -19,6 +19,8 @@ export type PaperSize = 'A4' | 'A5' | 'A3' | 'B5' | 'Letter' | 'Legal' | 'F4';
 
 export type LayerNumber = 1 | 2 | 3 | 4;
 
+export type AppPage = 'home' | 'editor' | 'account' | 'settings' | 'about' | 'fonttest';
+
 export type TimeSignatureMode = 'terukur' | 'kombinasi' | 'bebas';
 
 export interface TimeSignatureSpec {

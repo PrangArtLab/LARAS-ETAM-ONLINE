@@ -21,7 +21,8 @@ import {
   UserCircle2,
 } from 'lucide-react';
 
-export type AppPage = 'home' | 'editor' | 'account' | 'settings' | 'about' | 'fonttest';
+import type { AppPage } from '../model/types';
+export type { AppPage };
 
 interface TopBarProps {
   currentPage: AppPage;
