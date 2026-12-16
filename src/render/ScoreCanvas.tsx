@@ -1137,9 +1137,10 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
   };
 
   const scaleFactor = Math.max(0.35, Math.min(2, zoomPercent / 100));
+  const isContinuous = viewMode === 'continuous';
   const isPanorama = viewMode === 'panorama';
   const effectiveSheetHeight = Math.max(paperPx.heightPx, measuredSheetHeight || paperPx.heightPx);
-  const estimatedPageCount = isPanorama
+  const estimatedPageCount = isPanorama || isContinuous
     ? 1
     : Math.max(1, Math.ceil(effectiveSheetHeight / Math.max(1, paperPx.heightPx)));
 
@@ -1188,7 +1189,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
           style={{
             width: isPanorama ? 'max-content' : `${paperPx.widthPx}px`,
             minWidth: isPanorama ? `${paperPx.widthPx}px` : undefined,
-            minHeight: `${paperPx.heightPx}px`,
+            minHeight: isContinuous || isPanorama ? 'auto' : `${paperPx.heightPx}px`,
             padding: `${marginPx}px`,
             transform: scaleFactor !== 1 ? `scale(${scaleFactor})` : undefined,
             transformOrigin: 'top left',
@@ -1215,6 +1216,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
 
           {/* Indikator Visual Batas Halaman */}
           {!isPanorama &&
+            !isContinuous &&
             estimatedPageCount > 1 &&
             Array.from({ length: estimatedPageCount - 1 }).map((_, pageIdx) => {
               const yPos = (pageIdx + 1) * paperPx.heightPx;
