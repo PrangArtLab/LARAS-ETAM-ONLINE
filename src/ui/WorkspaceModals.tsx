@@ -24,6 +24,7 @@ import {
 import { SavedMacro } from '../editor/macros';
 import { resolveNotationContext } from '../model/notationContext';
 import { PAPER_OPTIONS } from '../model/paper';
+import { createDefaultEngravingRules } from '../model/migration';
 import { parseClipboardNotasi } from '../notasi/conversion';
 import { formatShortcutForOS } from '../notasi/platform';
 
@@ -680,6 +681,39 @@ export function PrintPreviewModal({
               }
               className="w-full px-3 py-2 rounded-lg border border-[#E2E6EE] dark:border-[#1f355e] bg-[#F5F7FA] dark:bg-[#0f1c36]"
             />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[#E2E6EE] dark:border-[#1f355e]">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={score.aturanUkiran?.tampilkanTandaBirama !== false}
+              onChange={(e) =>
+                onUpdatePaper({
+                  aturanUkiran: {
+                    ...(score.aturanUkiran ?? createDefaultEngravingRules()),
+                    tampilkanTandaBirama: e.target.checked,
+                  },
+                })
+              }
+            />
+            <span>Tampilkan Tanda Birama di Lembar / Cetak</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={score.aturanUkiran?.tampilkanTempoPadaSheet !== false}
+              onChange={(e) =>
+                onUpdatePaper({
+                  aturanUkiran: {
+                    ...(score.aturanUkiran ?? createDefaultEngravingRules()),
+                    tampilkanTempoPadaSheet: e.target.checked,
+                  },
+                })
+              }
+            />
+            <span>Tampilkan Kecepatan / Tempo di Lembar / Cetak</span>
           </label>
         </div>
 

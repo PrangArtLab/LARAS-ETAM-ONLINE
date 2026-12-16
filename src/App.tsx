@@ -3651,6 +3651,18 @@ export default function App() {
                     address: addr,
                     extendSelection: extend,
                   });
+                  const section = score.bagian[addr.bagianIdx];
+                  const track = section?.instrumen[addr.instrumenIdx];
+                  const gatra = track?.gatra[addr.gatraIdx];
+                  const cell = gatra?.sel[addr.selIdx];
+                  const token = cell?.lapisan?.[1] || cell?.lapisan?.[activeLayer];
+                  if (token) {
+                    if (token.tipe === 'nada' && token.derajat) {
+                      previewInsertedNote(token.derajat, token.oktaf ?? 0);
+                    } else if (token.tipe === 'kendhang' && token.kode) {
+                      previewInsertedKendhang(token.kode);
+                    }
+                  }
                 }}
                 onLongPressCell={(addr) => {
                   dispatch({

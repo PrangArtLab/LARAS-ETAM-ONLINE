@@ -1294,11 +1294,13 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                 className="text-left group focus:outline-none"
                 title="Klik untuk menyunting tempo, nada dasar, dan metadata"
               >
-                <div className="font-mono-tabular text-xs font-semibold text-[#0F172A] dark:text-[#f1f5fb]">
-                  {scoreCtx.scoreMode === 'angka'
-                    ? `♩ = ${score.tempo} BPM`
-                    : formatTempoDisplay(score.tempo, score.tempoIstilah)}
-                </div>
+                {score.aturanUkiran?.tampilkanTempoPadaSheet !== false && (
+                  <div className="font-mono-tabular text-xs font-semibold text-[#0F172A] dark:text-[#f1f5fb]">
+                    {scoreCtx.scoreMode === 'angka'
+                      ? `♩ = ${score.tempo} BPM`
+                      : formatTempoDisplay(score.tempo, score.tempoIstilah)}
+                  </div>
+                )}
                 <div className="font-mono-tabular text-xs text-[#526075] dark:text-[#9eb0ce] mt-0.5">
                   {scoreCtx.scoreMode === 'kepatihan' ? (
                     <>
@@ -1309,7 +1311,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                     </>
                   ) : scoreCtx.scoreMode === 'angka' ? (
                     <span>
-                      {formatKeySignatureLabel(score)} | {formatTimeSignatureLabel(scoreTimeSig)} ·{' '}
+                      {formatKeySignatureLabel(score)} {score.aturanUkiran?.tampilkanTandaBirama !== false ? `| ${formatTimeSignatureLabel(scoreTimeSig)}` : ''} ·{' '}
                       {sistemAngkaLabel}
                     </span>
                   ) : (
@@ -1319,7 +1321,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                       </span>
                       {' · '}
                       {score.tandaKunciKepatihan ? `${score.tandaKunciKepatihan} · ` : ''}
-                      {formatKeySignatureLabel(score)} | {formatTimeSignatureLabel(scoreTimeSig)}
+                      {formatKeySignatureLabel(score)} {score.aturanUkiran?.tampilkanTandaBirama !== false ? `| ${formatTimeSignatureLabel(scoreTimeSig)}` : ''}
                       {showPathetHeader && (score.pathet || score.larasCampuran?.length || score.laras) && (
                         <span> · {formatScoreLarasPathetLabel(score)}</span>
                       )}
@@ -1337,7 +1339,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                       {score.irama ? ` · Irama ${score.irama}` : ''}
                     </span>
                   )}
-                {scoreCtx.scoreMode !== 'kepatihan' && onOpenBiramaModal && !readOnly && (
+                {score.aturanUkiran?.tampilkanTandaBirama !== false && scoreCtx.scoreMode !== 'kepatihan' && onOpenBiramaModal && !readOnly && (
                   <button
                     type="button"
                     onClick={() => onOpenBiramaModal('score')}

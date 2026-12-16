@@ -329,6 +329,8 @@ export interface EngravingRules {
   fontJudul: 'serif' | 'sans';
   tampilkanHeaderPathet?: boolean;
   tampilkanKreditFont?: boolean;
+  tampilkanTandaBirama?: boolean;
+  tampilkanTempoPadaSheet?: boolean;
 }
 
 export interface Score {

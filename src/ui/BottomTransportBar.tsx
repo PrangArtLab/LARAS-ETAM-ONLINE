@@ -191,7 +191,7 @@ export function BottomTransportBar({
             </button>
           )}
 
-          <label className="inline-flex items-center gap-1">
+          <div className="inline-flex items-center gap-1">
             <span className="hidden sm:inline text-[11px] text-[#475569] dark:text-[#9eb0ce]">
               {ctx.isKepatihan ? 'Laju:' : 'Tempo:'}
             </span>
@@ -200,6 +200,14 @@ export function BottomTransportBar({
                 {score.tempoIstilah}
               </span>
             )}
+            <button
+              type="button"
+              onClick={() => onChangeTempo(Math.max(25, tempo - 5))}
+              title="Kurangi tempo 5"
+              className="min-h-[36px] min-w-[28px] px-1 rounded-lg border border-[#cbd5e6] dark:border-[#1f355e] bg-[#f3f6fb] dark:bg-[#0f1c36] font-mono-tabular hover:border-[#b48612]"
+            >
+              -5
+            </button>
             <input
               type="number"
               min={25}
@@ -211,10 +219,18 @@ export function BottomTransportBar({
               aria-label={ctx.isKepatihan ? 'Laju pemutaran' : 'Tempo BPM'}
               className="w-13 min-h-[36px] px-1.5 py-1 rounded-lg border border-[#cbd5e6] dark:border-[#1f355e] bg-[#f3f6fb] dark:bg-[#0f1c36] font-mono-tabular text-center"
             />
+            <button
+              type="button"
+              onClick={() => onChangeTempo(Math.min(240, tempo + 5))}
+              title="Tambah tempo 5"
+              className="min-h-[36px] min-w-[28px] px-1 rounded-lg border border-[#cbd5e6] dark:border-[#1f355e] bg-[#f3f6fb] dark:bg-[#0f1c36] font-mono-tabular hover:border-[#b48612]"
+            >
+              +5
+            </button>
             {!ctx.isKepatihan && (
               <span className="hidden sm:inline text-[11px] text-[#475569] dark:text-[#9eb0ce]">BPM</span>
             )}
-          </label>
+          </div>
 
           <label className="hidden md:inline-flex items-center gap-1.5">
             <Repeat className="w-3.5 h-3.5 text-[#475569] dark:text-[#9eb0ce]" />

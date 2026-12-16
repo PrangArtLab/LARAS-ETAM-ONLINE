@@ -211,6 +211,22 @@ export function EngravingHouseStyleModal({
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
+              checked={rules.tampilkanTandaBirama !== false}
+              onChange={(e) => setRules({ ...rules, tampilkanTandaBirama: e.target.checked })}
+            />
+            <span>Tampilkan Tanda Birama di Lembar</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={rules.tampilkanTempoPadaSheet !== false}
+              onChange={(e) => setRules({ ...rules, tampilkanTempoPadaSheet: e.target.checked })}
+            />
+            <span>Tampilkan Kecepatan / Tempo di Lembar</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
               checked={rules.tampilkanNomorGatra}
               onChange={(e) => setRules({ ...rules, tampilkanNomorGatra: e.target.checked })}
             />

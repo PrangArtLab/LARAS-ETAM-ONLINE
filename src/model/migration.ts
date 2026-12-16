@@ -87,6 +87,8 @@ export function createDefaultEngravingRules(): EngravingRules {
     fontJudul: 'serif',
     tampilkanHeaderPathet: true,
     tampilkanKreditFont: true,
+    tampilkanTandaBirama: true,
+    tampilkanTempoPadaSheet: true,
   };
 }
 
