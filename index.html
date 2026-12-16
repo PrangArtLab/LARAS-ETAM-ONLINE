@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Laras Etam" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <title>Laras Etam — Ruang Kreatif Notasi Musik Nusantara</title>
+    <meta name="description" content="Ruang kreatif penulisan, pemutaran audio, dan penerbitan partitur notasi musik Nusantara maupun modern di Windows, Mac, tablet, hingga ponsel — dikembangkan oleh PrangArt Lab + Tajau Cultural Archives." />
+    <meta property="og:title" content="Laras Etam — Ruang Kreatif Notasi Musik Nusantara" />
+    <meta property="og:description" content="Ruang kreatif penulisan, pemutaran audio, dan penerbitan partitur notasi musik Nusantara maupun modern." />
+    <meta property="og:url" content="https://prangartlab.github.io/Laras-Etam-Ruang-Kreatif-Notasi-Musik-Nusantara/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('tamu:laras_etam_prefs_v3');
+          if (raw && JSON.parse(raw).tema === 'light') {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+
+        window.__LARAS_ETAM_MOUNTED__ = false;
+
+        function clearCachesAndReload() {
+          var tasks = [];
+          try {
+            if (window.location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(
+                    regs.map(function (reg) {
+                      return reg.unregister();
+                    })
+                  );
+                })
+              );
+            }
+          } catch (e) {}
+          try {
+            if ('caches' in window) {
+              tasks.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(
+                    keys.map(function (key) {
+                      return caches.delete(key);
+                    })
+                  );
+                })
+              );
+            }
+          } catch (e) {}
+          return Promise.all(tasks)
+            .catch(function () {})
+            .finally(function () {
+              window.location.reload();
+            });
+        }
+
+        window.__larasEtamRecoverCaches = clearCachesAndReload;
+
+        function showBootFallback(reason) {
+          var renderCard = function () {
+            var root = document.getElementById('root');
+            if (!root) {
+              root = document.createElement('div');
+              root.id = 'root';
+              if (document.body) document.body.appendChild(root);
+            }
+            if (!root || (window.__LARAS_ETAM_MOUNTED__ && root.childElementCount > 0)) return;
+            var isDark = document.documentElement.classList.contains('dark');
+            root.innerHTML = '';
+
+            var wrap = document.createElement('div');
+            wrap.setAttribute(
+              'style',
+              'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:' +
+                (isDark ? '#050a14' : '#e6ebf4') +
+                ';color:' +
+                (isDark ? '#f1f5fb' : '#0f172a') +
+                ';'
+            );
+
+            var card = document.createElement('div');
+            card.setAttribute(
+              'style',
+              'max-width:440px;width:100%;padding:24px;border-radius:14px;border:1px solid ' +
+                (isDark ? '#1f355e' : '#cbd5e6') +
+                ';background:' +
+                (isDark ? '#091224' : '#ffffff') +
+                ';box-shadow:0 12px 32px rgba(0,0,0,0.2);'
+            );
+
+            var title = document.createElement('h1');
+            title.textContent = 'Laras Etam Tidak Dapat Dimuat Penuh';
+            title.setAttribute('style', 'margin:0 0 8px;font-size:17px;font-weight:700;');
+
+            var desc = document.createElement('p');
+            desc.textContent =
+              'Berkas aplikasi gagal dimuat atau cache versi lama menghalangi pemuatan. Data partitur lokal Anda tetap aman di peramban.';
+            desc.setAttribute(
+              'style',
+              'margin:0 0 12px;font-size:13px;line-height:1.5;color:' +
+                (isDark ? '#9eb0ce' : '#475569') +
+                ';'
+            );
+
+            card.appendChild(title);
+            card.appendChild(desc);
+
+            if (reason) {
+              var detail = document.createElement('div');
+              detail.textContent = String(reason);
+              detail.setAttribute(
+                'style',
+                'margin:0 0 16px;padding:10px 12px;border-radius:8px;font-size:11px;font-family:monospace;word-break:break-word;background:' +
+                  (isDark ? '#0f1c36' : '#eef1f6') +
+                  ';color:' +
+                  (isDark ? '#9eb0ce' : '#526075') +
+                  ';'
+              );
+              card.appendChild(detail);
+            }
+
+            var actions = document.createElement('div');
+            actions.setAttribute('style', 'display:flex;flex-wrap:wrap;gap:10px;');
+
+            var clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.textContent = 'Muat Ulang & Bersihkan Cache';
+            clearBtn.setAttribute(
+              'style',
+              'padding:9px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:600;background:' +
+                (isDark ? '#d4af37' : '#b48612') +
+                ';color:' +
+                (isDark ? '#050a14' : '#ffffff') +
+                ';'
+            );
+            clearBtn.addEventListener('click', function () {
+              clearCachesAndReload();
+            });
+
+            var reloadBtn = document.createElement('button');
+            reloadBtn.type = 'button';
+            reloadBtn.textContent = 'Muat Ulang Halaman';
+            reloadBtn.setAttribute(
+              'style',
+              'padding:9px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;background:transparent;border:1px solid ' +
+                (isDark ? '#1f355e' : '#cbd5e6') +
+                ';color:' +
+                (isDark ? '#f1f5fb' : '#0f172a') +
+                ';'
+            );
+            reloadBtn.addEventListener('click', function () {
+              window.location.reload();
+            });
+
+            actions.appendChild(clearBtn);
+            actions.appendChild(reloadBtn);
+            card.appendChild(actions);
+            wrap.appendChild(card);
+            root.appendChild(wrap);
+          };
+
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderCard, { once: true });
+          } else {
+            renderCard();
+          }
+        }
+
+        window.__larasEtamShowBootFallback = showBootFallback;
+
+        function tryAutoRecoverOnce(reason) {
+          if (window.__LARAS_ETAM_MOUNTED__) return;
+          try {
+            var retryKey = 'laras_etam_boot_retry';
+            if (window.location.protocol !== 'file:' && window.sessionStorage.getItem(retryKey) !== '1') {
+              window.sessionStorage.setItem(retryKey, '1');
+              clearCachesAndReload();
+              return;
+            }
+          } catch (e) {}
+          showBootFallback(reason);
+        }
+
+        function isCriticalAppAsset(target) {
+          if (!target || !target.tagName) return false;
+          var tag = target.tagName;
+          var url = '';
+          if (tag === 'SCRIPT') {
+            url = target.src || target.getAttribute('src') || '';
+          } else if (tag === 'LINK') {
+            var rel = (target.getAttribute('rel') || '').toLowerCase();
+            if (rel !== 'stylesheet' && rel !== 'modulepreload') return false;
+            url = target.href || target.getAttribute('href') || '';
+          } else {
+            return false;
+          }
+          if (!url) return false;
+          try {
+            var parsed = new URL(url, window.location.href);
+            if (parsed.origin !== window.location.origin) {
+              return false;
+            }
+          } catch (e) {}
+          return true;
+        }
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (window.__LARAS_ETAM_MOUNTED__) return;
+            var target = event && event.target;
+            if (isCriticalAppAsset(target)) {
+              var assetUrl = target.src || target.href || 'modul aplikasi';
+              if (assetUrl.indexOf('/src/main.tsx') !== -1 && /\.github\.io$/i.test(window.location.hostname || '')) {
+                showBootFallback(
+                  'Halaman GitHub Pages masih memuat kode sumber mentah (/src/main.tsx), bukan hasil build produksi. Pastikan Settings -> Pages -> Source dipilih "GitHub Actions" dan workflow deploy selesai.'
+                );
+                return;
+              }
+              tryAutoRecoverOnce('Gagal memuat aset aplikasi: ' + assetUrl);
+              return;
+            }
+            if (event && event.message) {
+              showBootFallback(event.message);
+            }
+          },
+          true
+        );
+
+        window.addEventListener('unhandledrejection', function (event) {
+          if (window.__LARAS_ETAM_MOUNTED__) return;
+          var reason = event && event.reason;
+          var msg = reason && reason.message ? reason.message : String(reason || '');
+          if (/dynamically imported module|Loading chunk|Importing a module script failed/i.test(msg)) {
+            tryAutoRecoverOnce(msg);
+          }
+        });
+
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!window.__LARAS_ETAM_MOUNTED__ && (!root || root.childElementCount === 0)) {
+            tryAutoRecoverOnce('Waktu pemuatan aplikasi habis. Periksa koneksi atau bersihkan cache.');
+          }
+        }, 18000);
+      })();
+    </script>
+  </head>
+  <body class="bg-[#e6ebf4] text-[#0f172a] dark:bg-[#050a14] dark:text-[#f1f5fb] antialiased selection:bg-[#b48612]/15 selection:text-[#8f6505] dark:selection:bg-[#d4af37]/25 dark:selection:text-[#f3d06b]">
+    <div id="root"></div>
+    <noscript>
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center;">
+        <p>Aktifkan JavaScript di peramban Anda untuk menjalankan studio notasi Laras Etam.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

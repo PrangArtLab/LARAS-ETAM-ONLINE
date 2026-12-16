@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna Laras Etam yang disimpan di users/{uid}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "acceptedPrivacyAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "ScoreProject": {
+      "title": "ScoreProject",
+      "description": "Dokumen partitur utama pengguna di users/{uid}/projects/{projectId}.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "versi": { "type": "number" },
+        "notasi": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "laras": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "pathet": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isi": { "type": "object" },
+        "chunkedBagian": { "type": "boolean" },
+        "bagianIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "versi", "notasi", "laras", "pathet", "isi", "createdAt", "updatedAt"]
+    },
+    "ScoreSectionChunk": {
+      "title": "ScoreSectionChunk",
+      "description": "Pecahan per bagian untuk partitur di atas 700 KB agar tidak melewati batas dokumen 1 MB Firestore.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bagianId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "urutan": { "type": "number" },
+        "data": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "bagianId", "urutan", "data", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Preferensi editor, pintasan kustom, pustaka motif, gaya staf, dan simbol favorit.",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "payload", "updatedAt"]
+    },
+    "PerangkatProfile": {
+      "title": "PerangkatProfile",
+      "description": "Profil tuning gamelan per perangkat (sen per derajat) dan konfigurasi suara.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "keterangan": { "type": "string", "maxLength": 300 },
+        "tuning": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nama", "tuning", "updatedAt"]
+    },
+    "SharedScore": {
+      "title": "SharedScore",
+      "description": "Tautan baca-saja per dokumen partitur (OPSIONAL F21.1).",
+      "type": "object",
+      "properties": {
+        "shareId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "isPublic": { "type": "boolean" },
+        "scoreData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shareId", "ownerUid", "judul", "isPublic", "scoreData", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Dokumen profil dan metadata privasi pemilik akun."
+    },
+    "/users/{uid}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ScoreProject" },
+      "description": "Proyek partitur utama milik pengguna."
+    },
+    "/users/{uid}/projects/{projectId}/bagian/{bagianId}": {
+      "schema": { "$ref": "#/entities/ScoreSectionChunk" },
+      "description": "Subkoleksi pecahan per bagian untuk partitur besar (>700 KB)."
+    },
+    "/users/{uid}/settings/{docId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Preferensi, pintasan kustom, motif, dan gaya staf pengguna."
+    },
+    "/users/{uid}/perangkat/{perangkatId}": {
+      "schema": { "$ref": "#/entities/PerangkatProfile" },
+      "description": "Profil perangkat tuning sen per derajat milik pengguna."
+    },
+    "/shared/{shareId}": {
+      "schema": { "$ref": "#/entities/SharedScore" },
+      "description": "Dokumen berbagi baca-saja opsional berdasarkan tautan."
+    }
+  }
+}

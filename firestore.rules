@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'acceptedPrivacyAt', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('acceptedPrivacyAt' in data) || (data.acceptedPrivacyAt is string && data.acceptedPrivacyAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['judul', 'versi', 'notasi', 'laras', 'pathet', 'isi', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['judul', 'versi', 'notasi', 'laras', 'pathet', 'isi', 'chunkedBagian', 'bagianIds', 'createdAt', 'updatedAt'])
+        && data.judul is string
+        && data.judul.size() >= 1
+        && data.judul.size() <= 200
+        && data.versi is number
+        && data.versi >= 1
+        && data.versi <= 10
+        && data.notasi is string
+        && data.notasi.size() >= 1
+        && data.notasi.size() <= 40
+        && data.laras is string
+        && data.laras.size() >= 1
+        && data.laras.size() <= 40
+        && data.pathet is string
+        && data.pathet.size() <= 40
+        && data.isi is map
+        && (!('chunkedBagian' in data) || data.chunkedBagian is bool)
+        && (!('bagianIds' in data) || (data.bagianIds is list && data.bagianIds.size() <= 100 && (data.bagianIds.size() == 0 || data.bagianIds[0] is string)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBagianChunk(data, projectId, bagianId) {
+      return data.keys().hasAll(['projectId', 'bagianId', 'urutan', 'data', 'updatedAt'])
+        && data.keys().hasOnly(['projectId', 'bagianId', 'urutan', 'data', 'updatedAt'])
+        && data.projectId == projectId
+        && data.bagianId == bagianId
+        && isValidId(data.projectId)
+        && isValidId(data.bagianId)
+        && data.urutan is number
+        && data.urutan >= 0
+        && data.urutan <= 500
+        && data.data is map
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasAll(['docType', 'payload', 'updatedAt'])
+        && data.keys().hasOnly(['docType', 'payload', 'updatedAt'])
+        && data.docType is string
+        && data.docType.size() >= 1
+        && data.docType.size() <= 64
+        && data.payload is map
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPerangkat(data, perangkatId) {
+      return data.keys().hasAll(['id', 'nama', 'tuning', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'nama', 'keterangan', 'tuning', 'updatedAt'])
+        && data.id == perangkatId
+        && isValidId(data.id)
+        && data.nama is string
+        && data.nama.size() >= 1
+        && data.nama.size() <= 120
+        && (!('keterangan' in data) || (data.keterangan is string && data.keterangan.size() <= 300))
+        && data.tuning is map
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedScore(data, shareId) {
+      return data.keys().hasAll(['shareId', 'ownerUid', 'judul', 'isPublic', 'scoreData', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['shareId', 'ownerUid', 'judul', 'isPublic', 'scoreData', 'createdAt', 'updatedAt'])
+        && data.shareId == shareId
+        && isValidId(data.shareId)
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.ownerUid)
+        && data.judul is string
+        && data.judul.size() >= 1
+        && data.judul.size() <= 200
+        && data.isPublic is bool
+        && data.scoreData is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow create: if isValidId(uid) && isOwner(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && isOwner(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'acceptedPrivacyAt', 'updatedAt'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(uid) && isOwner(uid);
+
+      match /projects/{projectId} {
+        allow get: if isValidId(uid) && isValidId(projectId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow create: if isValidId(uid) && isValidId(projectId) && isOwner(uid)
+          && isValidProject(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(uid) && isValidId(projectId) && isOwner(uid)
+          && isValidProject(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['judul', 'versi', 'notasi', 'laras', 'pathet', 'isi', 'chunkedBagian', 'bagianIds', 'updatedAt'])
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(projectId) && isOwner(uid);
+
+        match /bagian/{bagianId} {
+          allow get: if isValidId(uid) && isValidId(projectId) && isValidId(bagianId) && isOwner(uid)
+            && exists(/databases/$(database)/documents/users/$(uid)/projects/$(projectId));
+          allow list: if isValidId(uid) && isValidId(projectId) && isOwner(uid);
+          allow create: if isValidId(uid) && isValidId(projectId) && isValidId(bagianId) && isOwner(uid)
+            && isValidBagianChunk(incoming(), projectId, bagianId)
+            && exists(/databases/$(database)/documents/users/$(uid)/projects/$(projectId))
+            && incoming().updatedAt == request.time;
+          allow update: if isValidId(uid) && isValidId(projectId) && isValidId(bagianId) && isOwner(uid)
+            && isValidBagianChunk(incoming(), projectId, bagianId)
+            && exists(/databases/$(database)/documents/users/$(uid)/projects/$(projectId))
+            && incoming().projectId == existing().projectId
+            && incoming().bagianId == existing().bagianId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['urutan', 'data', 'updatedAt'])
+            && incoming().updatedAt == request.time;
+          allow delete: if isValidId(uid) && isValidId(projectId) && isValidId(bagianId) && isOwner(uid);
+        }
+      }
+
+      match /settings/{docId} {
+        allow get: if isValidId(uid) && isValidId(docId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow create: if isValidId(uid) && isValidId(docId) && isOwner(uid)
+          && isValidUserSettings(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(uid) && isValidId(docId) && isOwner(uid)
+          && isValidUserSettings(incoming())
+          && incoming().docType == existing().docType
+          && incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(docId) && isOwner(uid);
+      }
+
+      match /perangkat/{perangkatId} {
+        allow get: if isValidId(uid) && isValidId(perangkatId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow create: if isValidId(uid) && isValidId(perangkatId) && isOwner(uid)
+          && isValidPerangkat(incoming(), perangkatId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(uid) && isValidId(perangkatId) && isOwner(uid)
+          && isValidPerangkat(incoming(), perangkatId)
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'keterangan', 'tuning', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(perangkatId) && isOwner(uid);
+      }
+    }
+
+    // OPSIONAL F21.1: Tautan baca saja per dokumen
+    match /shared/{shareId} {
+      allow get: if isValidId(shareId) && (existing().isPublic == true || (isVerified() && existing().ownerUid == request.auth.uid));
+      allow list: if false;
+      allow create: if isValidId(shareId) && isVerified()
+        && isValidSharedScore(incoming(), shareId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(shareId) && isVerified()
+        && existing().ownerUid == request.auth.uid
+        && isValidSharedScore(incoming(), shareId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().shareId == existing().shareId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['judul', 'isPublic', 'scoreData', 'updatedAt'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(shareId) && isVerified() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

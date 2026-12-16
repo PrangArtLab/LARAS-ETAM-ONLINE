@@ -1,0 +1,404 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Kridhamardawa";
+  src:
+    url("../fonts/kridhamardawa-regular.otf") format("opentype"),
+    url("/fonts/kridhamardawa-regular.otf") format("opentype"),
+    url("../fonts/kridhamardawa-regular.ttf") format("truetype"),
+    url("/fonts/kridhamardawa-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Kridhamardawa";
+  src:
+    url("../fonts/kridhamardawa-bold.otf") format("opentype"),
+    url("/fonts/kridhamardawa-bold.otf") format("opentype"),
+    url("../fonts/kridhamardawa-bold.ttf") format("truetype"),
+    url("/fonts/kridhamardawa-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+
+/* Token desain Studio Nusantara — Terang: Crisp Slate & Gold; Gelap: Midnight Navy Blue & Gold */
+:root {
+  --bg: #e6ebf4;
+  --surface: #ffffff;
+  --surface-2: #f3f6fb;
+  --surface-hover: #e2e8f4;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #b48612;
+  --accent: #8f6505;
+  --border: #cbd5e6;
+  --canvas-bg: #dde4f0;
+  --header-grad-a: rgba(255, 255, 255, 0.98);
+  --header-grad-b: rgba(241, 245, 252, 0.96);
+  --paper-bg: #ffffff;
+  --paper-cream: #fdfaf3;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+}
+
+.dark {
+  --bg: #050a14;
+  --surface: #091224;
+  --surface-2: #0f1c36;
+  --surface-hover: #17294d;
+  --text: #f1f5fb;
+  --text-muted: #9eb0ce;
+  --primary: #d4af37;
+  --accent: #f3d06b;
+  --border: #1f355e;
+  --canvas-bg: #070e1c;
+  --header-grad-a: rgba(5, 10, 20, 0.98);
+  --header-grad-b: rgba(11, 22, 44, 0.95);
+  --paper-bg: #ffffff;
+  --paper-cream: #fdfaf3;
+  --success: #7cc79a;
+  --warning: #f3d06b;
+  --danger: #f08a80;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  html.dark body {
+    letter-spacing: 0.01em;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  @media (max-width: 639px) {
+    .instrument-track-header {
+      align-items: stretch !important;
+    }
+
+    .instrument-track-name-row {
+      width: 100% !important;
+      flex-wrap: wrap;
+    }
+
+    .instrument-name-input {
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0;
+    }
+
+    .instrument-track-actions {
+      width: 100% !important;
+      justify-content: flex-end;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .instrument-action-button,
+    .instrument-name-input {
+      min-height: 44px;
+    }
+
+    .instrument-action-button {
+      min-width: 44px;
+    }
+  }
+
+  .font-display {
+    font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-serif-score {
+    font-family: "Cormorant Garamond", Georgia, serif;
+  }
+
+  .font-mono-tabular {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-kridhamardawa {
+    font-family: "Kridhamardawa", serif;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-ligatures: common-ligatures contextual discretionary-ligatures;
+    text-transform: none;
+    line-height: 1.15;
+    --km-liga: 1;
+    --km-ss01: 0;
+    --km-ss02: 0;
+    font-feature-settings:
+      "liga" var(--km-liga),
+      "clig" var(--km-liga),
+      "dlig" var(--km-liga),
+      "ss01" var(--km-ss01),
+      "ss02" var(--km-ss02);
+  }
+
+  .kridhamardawa-liga {
+    font-variant-ligatures: common-ligatures discretionary-ligatures;
+    --km-liga: 1;
+  }
+
+  .kridhamardawa-ss02 {
+    --km-ss02: 1;
+  }
+
+  .kridhamardawa-ss01 {
+    --km-ss01: 1;
+  }
+
+  .plesedan-sup {
+    vertical-align: super;
+    font-size: 0.6em;
+    line-height: 0;
+    margin-left: 1px;
+  }
+}
+
+/* Ornamental & Nusantara Studio Utility Classes */
+.dayak-pattern-bg {
+  background-color: var(--canvas-bg);
+  background-image:
+    radial-gradient(circle at 12px 12px, rgba(212, 175, 55, 0.1) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 36px 36px, rgba(96, 165, 250, 0.08) 2px, transparent 2px);
+  background-size: 48px 48px;
+}
+
+.batik-header-strip {
+  background-image:
+    linear-gradient(90deg, var(--header-grad-a), var(--header-grad-b)),
+    repeating-linear-gradient(
+      45deg,
+      rgba(212, 175, 55, 0.05) 0px,
+      rgba(212, 175, 55, 0.05) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+}
+
+.ribbon-tab {
+  position: relative;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ribbon-tab:hover {
+  color: var(--text);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.ribbon-tab.active {
+  color: var(--accent);
+  background: var(--surface-2);
+  font-weight: 600;
+  box-shadow: inset 0 2px 0 var(--primary);
+}
+
+.tool-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 7px;
+  min-width: 54px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.15;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+  flex-shrink: 0;
+}
+
+.tool-btn:hover {
+  background: var(--surface-hover);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.tool-btn.active {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--primary);
+  color: var(--accent);
+}
+
+.km-glyph {
+  display: inline-block;
+  vertical-align: middle;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.score-sheet-cream {
+  background-color: #fdfaf3 !important;
+  color: #0f172a !important;
+}
+
+.dark .score-sheet-cream {
+  background-color: #fdfaf3 !important;
+  color: #0f172a !important;
+}
+
+.dark .score-sheet-cream [class*="dark:text-"]:not([class*="text-[#DC2626]"]):not([class*="text-white"]) {
+  color: #0f172a;
+}
+
+.dark .score-sheet-cream [class*="dark:bg-[#091224]"],
+.dark .score-sheet-cream [class*="dark:bg-[#0f1c36]"] {
+  background-color: #f3efe6;
+}
+
+.dark .score-sheet-cream [class*="dark:border-"] {
+  border-color: #d6cfc0;
+}
+
+.score-sheet-grid {
+  background-image:
+    linear-gradient(to right, rgba(30, 64, 175, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 64, 175, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.vkey {
+  transition: background-color 0.08s ease;
+}
+
+.vkey:active {
+  background: linear-gradient(180deg, #f3d06b, #d4af37) !important;
+  color: #050a14 !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(5, 10, 20, 0.12);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #263f6e;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Aturan cetak PDF margin 15mm */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    transform: none !important;
+  }
+
+  .print-bw,
+  .print-bw * {
+    color: #000000 !important;
+    background-color: transparent !important;
+    border-color: #3f3f46 !important;
+  }
+
+  .print-page-break {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-footer {
+    display: flex !important;
+    border-top: 1px solid #a1a1aa;
+    padding-top: 6px;
+    margin-top: 20px;
+    font-size: 8pt;
+    color: #27272a !important;
+  }
+
+  .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

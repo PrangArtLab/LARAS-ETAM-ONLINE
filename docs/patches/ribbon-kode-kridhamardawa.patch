@@ -1,0 +1,59 @@
+--- a/RibbonTabBar.tsx
++++ b/RibbonTabBar.tsx
+@@ -569,19 +569,19 @@
+           <>
+             {!isAngkaOnly && props.onToggleModifier && (
+               <>
+-                <button type="button" onClick={() => props.onToggleModifier?.('g')} className="tool-btn">
++                <button type="button" onClick={() => props.onToggleModifier?.('G')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="gong" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Gong</span>
+                 </button>
+-                <button type="button" onClick={() => props.onToggleModifier?.('n')} className="tool-btn">
++                <button type="button" onClick={() => props.onToggleModifier?.('N')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="kenong" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Kenong</span>
+                 </button>
+-                <button type="button" onClick={() => props.onToggleModifier?.('p')} className="tool-btn">
++                <button type="button" onClick={() => props.onToggleModifier?.('P')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="kempul" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Kempul</span>
+                 </button>
+-                <button type="button" onClick={() => props.onToggleModifier?.('np')} className="tool-btn">
++                <button type="button" onClick={() => { props.onToggleModifier?.('N'); props.onToggleModifier?.('P'); }} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="kempul_kenong" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Pul-Nong</span>
+                 </button>
+@@ -598,11 +598,11 @@
+                   <KridhamardawaSvgGlyph glyph="caping" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Caping</span>
+                 </button>
+-                <button type="button" onClick={() => props.onToggleModifier?.('?')} className="tool-btn">
++                <button type="button" onClick={() => props.onToggleModifier?.('KD')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="kosok_kiri" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Kosok Kiri</span>
+                 </button>
+-                <button type="button" onClick={() => props.onToggleModifier?.('|')} className="tool-btn">
++                <button type="button" onClick={() => props.onToggleModifier?.('KM')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="kosok_kanan" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Kosok Kanan</span>
+                 </button>
+@@ -610,15 +610,15 @@
+             )}
+             {props.onTogglePenanda && (
+               <>
+-                <button type="button" onClick={() => props.onTogglePenanda?.('f')} className="tool-btn">
++                <button type="button" onClick={() => props.onTogglePenanda?.('A')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="andhegan" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Andhegan</span>
+                 </button>
+-                <button type="button" onClick={() => props.onTogglePenanda?.('s')} className="tool-btn">
++                <button type="button" onClick={() => props.onTogglePenanda?.('F')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="suwuk" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Suwuk</span>
+                 </button>
+-                <button type="button" onClick={() => props.onTogglePenanda?.('o')} className="tool-btn">
++                <button type="button" onClick={() => props.onTogglePenanda?.(',')} className="tool-btn">
+                   <KridhamardawaSvgGlyph glyph="napas" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
+                   <span>Napas</span>
+                 </button>

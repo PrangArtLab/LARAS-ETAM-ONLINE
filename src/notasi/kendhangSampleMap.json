@@ -1,0 +1,135 @@
+{
+  "description": "Pemetaan sampel audio kendang (.wav) ke simbol font Kridhamardawa v1.0",
+  "basePath": "/samples/kendang/",
+  "primarySamples": {
+    "teg": {
+      "code": "0003",
+      "label": "Těg",
+      "char": "}",
+      "keystroke": "Shift+]",
+      "file": "Kendang - 0003 - Audio - Teg.wav"
+    },
+    "tong": {
+      "code": "0005",
+      "label": "Tòng",
+      "char": "O",
+      "keystroke": "Shift+O",
+      "file": "Kendang - 0005 - Audio - Tong.wav"
+    },
+    "tak": {
+      "code": "0007",
+      "label": "Tak",
+      "char": "I",
+      "keystroke": "Shift+I",
+      "file": "Kendang - 0007 - Audio - Tak.wav"
+    },
+    "thung": {
+      "code": "0009",
+      "label": "Thung",
+      "char": "P",
+      "keystroke": "Shift+P",
+      "file": "Kendang - 0009 - Audio - Thung.wav"
+    },
+    "lung": {
+      "code": "0011",
+      "label": "Lung",
+      "char": "L",
+      "keystroke": "Shift+L",
+      "file": "Kendang - 0011 - Audio - Lung.wav"
+    },
+    "ket": {
+      "code": "0013",
+      "label": "Kět",
+      "char": "K",
+      "keystroke": "Shift+K",
+      "file": "Kendang - 0013 - Audio - Ket.wav"
+    },
+    "dhen": {
+      "code": "0015",
+      "label": "Dhěn",
+      "char": "B",
+      "keystroke": "Shift+B",
+      "file": "Kendang - 0015 - Audio - Dhen.wav"
+    },
+    "dhet": {
+      "code": "0017",
+      "label": "Dhět",
+      "char": "v",
+      "keystroke": "V",
+      "file": "Kendang - 0017 - Audio - Dhet.wav"
+    },
+    "hen": {
+      "code": "0019",
+      "label": "Hěn",
+      "char": "H",
+      "keystroke": "Shift+H",
+      "file": "Kendang - 0019 - Audio - Hen.wav"
+    },
+    "hut": {
+      "code": "0021",
+      "label": "Hut",
+      "char": "*",
+      "keystroke": "Shift+8",
+      "file": "Kendang - 0021 - Audio - Hut.wav"
+    },
+    "kret": {
+      "code": "0023",
+      "label": "Krět",
+      "char": "M",
+      "keystroke": "Shift+M",
+      "file": "Kendang - 0023 - Audio - Kret.wav"
+    },
+    "tlong": {
+      "code": "0025",
+      "label": "Tlòng / Tròng",
+      "char": ":",
+      "keystroke": "Shift+;",
+      "file": "Kendang - 0025 - Audio - Tlong.wav"
+    },
+    "tlung": {
+      "code": "0027",
+      "label": "Tlung / Trung",
+      "char": "J",
+      "keystroke": "Shift+J",
+      "file": "Kendang - 0027 - Audio - Tlung.wav"
+    },
+    "dlang": {
+      "code": "0029",
+      "label": "Dlang / Blang",
+      "char": "'",
+      "keystroke": "'",
+      "file": "Kendang - 0029 - Audio - Dlang.wav"
+    },
+    "dlong": {
+      "code": "0031",
+      "label": "Dlòng",
+      "char": "N",
+      "keystroke": "Shift+N",
+      "file": "Kendang - 0031 - Audio - Dlong.wav"
+    },
+    "dhah": {
+      "code": "0033",
+      "label": "Dhah (Kěndhang Agěng)",
+      "char": "C",
+      "keystroke": "Shift+C",
+      "file": "Kendang - 0033 - Audio - Dhah.wav"
+    }
+  },
+  "fallbackAliases": {
+    "dhang": "dhah",
+    "lang": "lung",
+    "tok": "tak",
+    "trang": "tlong",
+    "tlang": "tlong",
+    "tlok": "tak",
+    "sut": "ket",
+    "ndak": "tak",
+    "ndong": "dlong",
+    "ndang": "dlang",
+    "ndout": "hut",
+    "ndot": "hut",
+    "ndlok": "dlong",
+    "dlok": "dlong",
+    "plak": "tak"
+  }
+}

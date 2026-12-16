@@ -1,0 +1,71 @@
+name: Deploy Laras Etam ke GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Uji & Bangun Aplikasi
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Pasang dependensi
+        run: |
+          if [ -f package-lock.json ] && npm ci --no-audit --no-fund; then
+            echo "Dependensi terpasang via npm ci"
+          elif npm install --no-audit --no-fund; then
+            echo "Dependensi terpasang via npm install"
+          else
+            npm install --no-audit --no-fund --legacy-peer-deps
+          fi
+
+      - name: Pemeriksaan TypeScript
+        run: npm run lint
+
+      - name: Pemeriksaan aturan keamanan Firestore
+        run: npm run lint:rules
+
+      - name: Jalankan unit test
+        run: npm test
+
+      - name: Bangun bundel produksi & Pages
+        run: npm run build
+
+      - name: Konfigurasi GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Unggah artefak dist
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Terbitkan ke GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Terbitkan situs
+        id: deployment
+        uses: actions/deploy-pages@v4

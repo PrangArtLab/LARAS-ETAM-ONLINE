@@ -1,0 +1,6 @@
+{
+  "name": "Laras Etam — Ruang Kreatif Notasi Musik Nusantara",
+  "description": "Aplikasi web penulisan partitur not angka dan kepatihan Jawa mengacu pada Petunjuk Teknis Font Kridhamardawa dengan penyimpanan Cloud Firestore dan audio gamelan profesional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
