@@ -1360,9 +1360,9 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
 
         {/* Daftar Bagian */}
         <div
-          className="space-y-8"
+          className="flex flex-col"
           style={{
-            rowGap: `${score.aturanUkiran?.jarakAntarSistemPx ?? 24}px`,
+            rowGap: `${score.aturanUkiran?.jarakAntarSistemPx ?? 22}px`,
           }}
         >
           {score.bagian.map((bag, bi) => {
@@ -1679,6 +1679,12 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                                 className={`flex items-stretch gap-2 ${
                                   lastHasPageBreak ? 'print-page-break' : ''
                                 }`}
+                                style={{
+                                  marginTop:
+                                    rowIdx > 0
+                                      ? `${score.aturanUkiran?.jarakAntarBarisPx ?? 14}px`
+                                      : undefined,
+                                }}
                               >
                                 {score.aturanUkiran?.tampilkanNomorGatra !== false && (
                                   <div className="w-6 shrink-0 pt-2 text-[10px] font-mono-tabular text-[#526075] dark:text-[#9eb0ce] text-right select-none">
@@ -1686,7 +1692,12 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                                   </div>
                                 )}
 
-                                <div className="flex-1 flex flex-wrap items-stretch gap-2">
+                                <div
+                                  className="flex-1 flex flex-wrap items-stretch"
+                                  style={{
+                                    gap: `${score.aturanUkiran?.jarakMinSimbolPx ?? 6}px`,
+                                  }}
+                                >
                                   {renderUnits.map((unit, uIdx) => {
                                     if (unit.kind === 'multirest') {
                                       return (
