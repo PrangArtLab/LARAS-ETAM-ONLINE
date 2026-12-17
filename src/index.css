@@ -383,6 +383,29 @@
     border-color: #3f3f46 !important;
   }
 
+  /* Cetak seperti partitur: tanpa latar meja, tanpa tinggi paksa, gatra tanpa kotak */
+  .print-desk,
+  .print-desk * {
+    background-image: none !important;
+  }
+  .print-desk,
+  .dayak-pattern-bg {
+    background: #ffffff !important;
+  }
+  .print-sheet {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .gatra-card {
+    border-top-width: 0 !important;
+    border-bottom-width: 0 !important;
+    border-left-width: 0 !important;
+    border-radius: 0 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    background-color: transparent !important;
+  }
+
   .print-page-break {
     break-after: page;
     page-break-after: always;

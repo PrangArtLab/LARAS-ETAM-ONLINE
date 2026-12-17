@@ -1154,7 +1154,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
           onChangeZoom(Math.max(35, Math.min(200, zoomPercent + step)));
         }
       }}
-      className={`flex-1 overflow-auto scroll-smooth p-2 sm:p-5 md:p-8 ${deskBgClass} print:bg-white print:p-0`}
+      className={`print-desk flex-1 overflow-auto scroll-smooth p-2 sm:p-5 md:p-8 ${deskBgClass} print:bg-white print:p-0`}
     >
       {showRuler && (
         <div
@@ -1693,7 +1693,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                                 )}
 
                                 <div
-                                  className="flex-1 flex flex-wrap items-stretch"
+                                  className="flex-1 flex flex-nowrap items-stretch min-w-0"
                                   style={{
                                     gap: `${score.aturanUkiran?.jarakMinSimbolPx ?? 6}px`,
                                   }}
@@ -1989,11 +1989,16 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                                     return (
                                       <div
                                         key={gtr.id}
-                                        className={`group relative rounded px-2 py-1.5 border ${
+                                        className={`gatra-card group relative rounded px-2 py-1.5 border ${
                                           badBeat
                                             ? 'border-[#B45309]/60 bg-[#B45309]/5'
                                             : 'border-[#EEF1F6] dark:border-[#1f355e]'
                                         } ${barlineCls}`}
+                                        style={
+                                          isPanorama
+                                            ? { flex: '0 0 auto' }
+                                            : { flex: '1 1 0', minWidth: 0 }
+                                        }
                                       >
                                         {gtr.garisBirama === 'ulang_buka' && (
                                           <span className="absolute -left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#0F172A] dark:text-[#f1f5fb] bg-white dark:bg-[#091224] px-0.5 select-none">
